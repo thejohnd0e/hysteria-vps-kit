@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.7 - 2026-12-06
 - Pinned Hysteria2 core updated from `v2.13.0` to `v2.14.0` (UDP forwarding optimizations, `quic-go` v0.65.0).
+- Documentation typos fixed and test suites/commands synced across `README.md` / `README.ru.md`; ShellCheck 0.10.0 compatibility fix in `tests/run.sh`.
 
 ## 0.2.6 - 2026-11-20
 - `hy2-client endpoint ADDR`: changes the server address written into URIs and `client.yaml` after the server IP changes (IPv4 or DNS name). Only `state.json` changes (the server config and certificate do not contain the address, clients pin the certificate hash), so no restart is needed.
