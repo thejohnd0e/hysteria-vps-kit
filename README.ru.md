@@ -7,7 +7,7 @@
 
 ## Часть семейства VPS-китов
 
-`quality-vps-kit` — один из нескольких независимых инструментов одного процесса: сначала оценить VPS, затем поднять на нём VPN/proxy-сервисы.
+`hysteria-vps-kit` — один из нескольких независимых инструментов одного процесса: сначала оценить VPS, затем поднять на нём VPN/proxy-сервисы.
 
 | Проект | Назначение |
 |---|---|
@@ -40,7 +40,12 @@ hy2-client add phone          # новый клиент со своим паро
 hy2-client list
 hy2-client show phone         # URI hysteria2://
 hy2-client show phone --qr    # QR-код
+hy2-client rotate phone       # сменить пароль клиента (после нужно перевыдать URI)
+hy2-client endpoint 203.0.113.5  # обновить адрес сервера в URI после смены IP
 hy2-client remove phone
+hy2-client backup             # архив (только root) состояния, конфига, ключей, юнита и ядра
+hy2-client restore /root/hysteria-vps-kit-backup-....tgz   # восстановление из архива + repair
+hy2-client logs -n 50         # журнал сервиса
 hy2-client doctor             # диагностика без изменений
 ```
 

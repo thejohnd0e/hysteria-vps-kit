@@ -3,10 +3,10 @@
 # Shared helpers for hysteria-vps-kit. Sourced by install.sh, update.sh, uninstall.sh and hy2-client.
 # HVK_ROOT is a path prefix used only by the sandbox tests (--no-service --root DIR).
 
-HVK_CORE_VERSION=2.13.0
+HVK_CORE_VERSION=2.14.0
 HVK_CORE_URL_BASE=https://github.com/HyNetworks/hysteria/releases/download/app/v${HVK_CORE_VERSION}
-HVK_SHA256_AMD64=907ba8c9693edb104b20582681fb7dc15639d5b64a9cbb616a7b539190a86691
-HVK_SHA256_ARM64=a68a61a84452ca250ce0368202521965ca9cc9d801a404f1dc9008ac6cf677a7
+HVK_SHA256_AMD64=fc25edff9948708cb00a4ff01f3bccde677660aca050133bb1ad46c6860362d2
+HVK_SHA256_ARM64=e7c52241299fe85aba11e9d36e85d8d88ddbb5799ac0e33d272219d20e313bab
 
 HVK_ROOT=${HVK_ROOT:-}
 HVK_ETC=$HVK_ROOT/etc/hysteria-vps-kit

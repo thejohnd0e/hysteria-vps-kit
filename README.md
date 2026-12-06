@@ -12,7 +12,7 @@ VPS gave 110-170 Mbit/s. That can change at any time; use it as one more channel
 
 ## Part of the VPS kit family
 
-`quality-vps-kit` is one of several independent tools for the same workflow: evaluate a VPS first, then set up VPN/proxy services on it.
+`hysteria-vps-kit` is one of several independent tools for the same workflow: evaluate a VPS first, then set up VPN/proxy services on it.
 
 | Project | Purpose |
 |---|---|
@@ -82,7 +82,7 @@ hy2-client version
 
 Names: letters, digits, `_ @ -`, up to 32 (no dot: the core splits userpass keys on dots, so `user.name` would break the config; write `user@example_com`), starting with a letter or digit. Client names are unique case-insensitively (Hysteria 2 treats userpass names without case distinction).
 
-Modifying operations (`install.sh`, `update.sh`, `uninstall.sh`, `hy2-client add/remove/rotate/backup/restore`) hold an exclusive lock (`flock`) to prevent concurrent race conditions.
+Modifying operations (`install.sh`, `update.sh`, `uninstall.sh`, `hy2-client add/remove/rotate/endpoint/backup/restore`) hold an exclusive lock (`flock`) to prevent concurrent race conditions.
 Adding an identity rolls back state on service restart failure. Removing an identity enforces a fail-closed policy (if the service fails to restart with the revoked identity removed, the service is stopped rather than silently restoring access). Connected clients notice after the QUIC idle timeout and reconnect on their own, measured about 30 seconds of interruption.
 
 The URI looks like
@@ -137,14 +137,15 @@ Uninstall removes project-created resources (tracked in `state.json`). If a syst
 ## Tests
 
 ```bash
-bash tests/lint.sh     # bash -n + ShellCheck
-bash tests/run.sh      # sandbox suites (validation, install, render, clients, locking, repair, update, uninstall, doctor): no systemd, no network
+bash tests/lint.sh         # bash -n + ShellCheck
+bash tests/run.sh          # sandbox suites (validation, install, render, clients, locking, repair, stagec, update, uninstall, doctor, ref): no systemd, no network
+bash tests/core-config.sh  # feeds rendered configs to the real pinned core
 ```
 
-The sandbox suites run in CI. Verified by hand on a Debian 13 VM: real install with download and hash check,
+The sandbox suites and real-core config checks run in CI. Verified by hand on a Debian 13 VM: real install with download and hash check,
 traffic through a local Hysteria2 client (SOCKS), add/remove of identities, recovery after a server restart,
-`update.sh --check` and the update path with an older core, full uninstall. **Not tested on a real host yet:**
-the `ufw` branch, arm64, Ubuntu images (only in CI sandbox), IPv6-only hosts.
+`update.sh --check` and the update path with an older core, full uninstall, and real `ufw` allow/doctor detection on live VPS hosts.
+**Not tested on a real host yet:** `ufw delete` during uninstall when the rule has a comment, arm64, Ubuntu images (only in CI sandbox), IPv6-only hosts.
 
 ## Limits
 

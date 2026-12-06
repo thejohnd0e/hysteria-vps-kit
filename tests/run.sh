@@ -444,11 +444,7 @@ suite_doctor() {
     HVK_ROOT=$sandbox bash -c "source '$project/lib/common.sh'; hvk_render_config"
     check 'doctor succeeds with 0 clients (warn only)' hy doctor
     check 'doctor reports warning for 0 clients' bash -c "HVK_ROOT=$sandbox bash '$project/hy2-client' doctor | grep -q '^\\[WARN\\] clients: 0 configured'"
-    cat > "$sandbox/opt/hysteria-vps-kit/hysteria" <<'EOF'
-#!/usr/bin/env bash
-printf '2.13.0\n'
-exit 1
-EOF
+    printf '#!/usr/bin/env bash\nprintf "%s\\n"\nexit 1\n' "$(jq -r .core "$state_file")" > "$sandbox/opt/hysteria-vps-kit/hysteria"
     chmod +x "$sandbox/opt/hysteria-vps-kit/hysteria"
     refuse 'doctor rejects failed core version command' hy doctor
     mkdir -p "$sandbox/mockbin"
@@ -532,7 +528,7 @@ suite_ref() {
     local want_old
     want_old=$(git -C "$seed" show t1:VERSION | tr -d '[:space:]')
 
-    # shellcheck disable=SC2329  # called through check/refuse
+    # shellcheck disable=SC2329,SC2317  # called through check/refuse
     bootstrap() { # bootstrap SRC [REF]: install.sh piped into bash, like curl | bash
         HVK_SRC=$1 HVK_REPO="file://$seed" HVK_REF=${2:-} bash -s -- --no-service --root "$sandbox" --non-interactive --endpoint 203.0.113.7 < "$project/install.sh"
     }

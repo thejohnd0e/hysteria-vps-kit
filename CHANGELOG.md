@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Pinned Hysteria2 core updated from `v2.13.0` to `v2.14.0` (UDP forwarding optimizations, `quic-go` v0.65.0).
+
 ## 0.2.6 - 2026-11-20
 - `hy2-client endpoint ADDR`: changes the server address written into URIs and `client.yaml` after the server IP changes (IPv4 or DNS name). Only `state.json` changes (the server config and certificate do not contain the address, clients pin the certificate hash), so no restart is needed.
 
@@ -13,7 +16,6 @@
 - Release tags (`v0.2.4`, `v0.2.5`, ...) for use with `HVK_REF`.
 
 ## 0.2.4 - 2026-11-12
-- Review fixes (local, uncommitted until rollout):
 - `install.sh --repair` now also updates `state.version`, so a repaired installation no longer looks
   outdated to `doctor` and `update.sh`.
 - `hy2-client add/remove`: an unexpected failure between the backups and the verified restart now
