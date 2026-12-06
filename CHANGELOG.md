@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.8 - 2026-12-06
 - Fix: `install.sh --repair` (and therefore `hy2-client restore`) kept any working core binary but
   wrote the pinned version into `state.core`. Restoring a backup made with an older core left the old
   binary running, `state.core` said otherwise, and `doctor` failed with "core binary: version mismatch".
