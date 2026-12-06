@@ -223,6 +223,20 @@ suite_repair() {
     check 'obfs password preserved after repair' test "$(jq -r .obfs.password "$sandbox/etc/hysteria-vps-kit/state.json")" = "$orig_obfs"
     check 'certificate preserved after repair' test "$(cat "$sandbox/etc/hysteria-vps-kit/server.crt")" = "$orig_cert"
     check 'client preserved after repair' test "$(hy list)" = "user1"
+
+    # Repair must replace a core of another version (e.g. an older one put back by restore),
+    # otherwise state.core and the binary disagree and doctor fails
+    local core_bin="$sandbox/opt/hysteria-vps-kit/hysteria" pinned
+    pinned=$(jq -r .core "$sandbox/etc/hysteria-vps-kit/state.json")
+    printf '#!/bin/sh\necho "hysteria 0.0.1"\nexit 0\n' > "$core_bin"; chmod 755 "$core_bin"
+    check 'repair succeeds with an older core installed' bash "$project/install.sh" --no-service --root "$sandbox" --non-interactive --repair
+    check 'repair replaces a core of another version' bash -c "'$core_bin' version | grep -qF '$pinned'"
+    check 'repair keeps the replaced core as .previous' bash -c "'$core_bin.previous' version | grep -qF '0.0.1'"
+    check 'doctor passes after repair replaced the core' hy doctor
+    # A core of the pinned version is left alone
+    printf '#!/bin/sh\necho "hysteria %s keep-me"\nexit 0\n' "$pinned" > "$core_bin"; chmod 755 "$core_bin"
+    check 'repair succeeds with the pinned core installed' bash "$project/install.sh" --no-service --root "$sandbox" --non-interactive --repair
+    check 'repair keeps a core of the pinned version' bash -c "'$core_bin' version | grep -qF keep-me"
     check 'ownership recorded' test "$(jq -r '.created_resources | has("user") and has("firewall_rule")' "$sandbox/etc/hysteria-vps-kit/state.json")" = "true"
 
     # Repair refuses corrupted state

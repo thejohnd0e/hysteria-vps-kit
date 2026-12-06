@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Fix: `install.sh --repair` (and therefore `hy2-client restore`) kept any working core binary but
+  wrote the pinned version into `state.core`. Restoring a backup made with an older core left the old
+  binary running, `state.core` said otherwise, and `doctor` failed with "core binary: version mismatch".
+  Repair now keeps the core only if it is the pinned version. Any other core is replaced by the pinned,
+  sha256-verified one, and the replaced core is kept as `hysteria.previous`.
+
 ## 0.2.7 - 2026-12-06
 - Pinned Hysteria2 core updated from `v2.13.0` to `v2.14.0` (UDP forwarding optimizations, `quic-go` v0.65.0).
 - Documentation typos fixed and test suites/commands synced across `README.md` / `README.ru.md`; ShellCheck 0.10.0 compatibility fix in `tests/run.sh`.

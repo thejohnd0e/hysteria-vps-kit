@@ -175,10 +175,16 @@ install -d -m 755 "$HVK_OPT" "$HVK_ROOT/usr/local/bin"
 install -d -m 750 "$HVK_ETC"
 
 # --- core binary ---
+# Repair keeps an existing core only if it runs and is the pinned version: state.core is always
+# written as $HVK_CORE_VERSION below, so keeping another version (for example an older core put
+# back by 'hy2-client restore') would leave the state lying and doctor failing.
 need_core=1
-if [[ -f $HVK_CORE_BIN ]]; then
-    if (( repair )) && "$HVK_CORE_BIN" version > /dev/null 2>&1; then
+if [[ -f $HVK_CORE_BIN ]] && (( repair )); then
+    if core_out=$("$HVK_CORE_BIN" version 2>&1) && [[ $core_out == *"$HVK_CORE_VERSION"* ]]; then
         need_core=0
+    else
+        hvk_log "repair: the installed core is not Hysteria2 v$HVK_CORE_VERSION; replacing it (old one kept as $HVK_CORE_BIN.previous)"
+        cp -p "$HVK_CORE_BIN" "$HVK_CORE_BIN.previous"
     fi
 fi
 
